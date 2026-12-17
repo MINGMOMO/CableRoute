@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>CableRoute</Name>
+    <Assembly>CableRoute\CableRoute.dll</Assembly>
+    <AddInId>91C4B1E0-3D52-4A7E-B689-5F20C4B1E001</AddInId>
+    <FullClassName>CableRoute.App</FullClassName>
+    <VendorId>RVTH</VendorId>
+    <VendorDescription>RevitHarness CableRoute - Automated Cable Tray Routing &amp; Quantity Takeoff</VendorDescription>
+  </AddIn>
+</RevitAddIns>
