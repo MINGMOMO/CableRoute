@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.dll
+*.rvt
+*.rfa
+*.dwg
