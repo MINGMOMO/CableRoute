@@ -1,0 +1,182 @@
+<Window x:Class="CableRoute.UI.CableRouteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="电缆沿桥架自动敷设与算量 — RevitHarness"
+        Width="1120" Height="680" MinWidth="920" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="#F6F9FB"
+        FontFamily="Microsoft YaHei UI" FontSize="12">
+    <Window.Resources>
+        <Style x:Key="ToolbarButton" TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#1E3A4C"/>
+            <Setter Property="BorderBrush" Value="#B9CED8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#1F7A94"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#19647A"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="SmallActionButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Primary Toolbar -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#D3E1E8" BorderThickness="1" CornerRadius="4" Padding="8,7" Margin="0,0,0,8">
+            <DockPanel LastChildFill="False">
+                <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Button x:Name="BtnRefresh" Content="刷新模型桥架" Style="{StaticResource ToolbarButton}" Click="BtnRefresh_Click"/>
+                    <Button x:Name="BtnImport" Content="导入清册 (XLSX/CSV)" Style="{StaticResource PrimaryButton}" Click="BtnImport_Click"/>
+                    <Button x:Name="BtnTemplate" Content="导出模板" Style="{StaticResource ToolbarButton}" Click="BtnTemplate_Click"/>
+                    <Button x:Name="BtnPickNew" Content="图面点选新增" Style="{StaticResource PrimaryButton}" Click="BtnPickNew_Click"/>
+                    <Button x:Name="BtnRecalc" Content="全部计算" Style="{StaticResource ToolbarButton}" Click="BtnRecalc_Click"/>
+                    <Button x:Name="BtnExport" Content="导出报表" Style="{StaticResource ToolbarButton}" Click="BtnExport_Click"/>
+                    <Button x:Name="BtnSaveLedger" Content="保存台账" Style="{StaticResource ToolbarButton}" Click="BtnSaveLedger_Click"/>
+                    <Button x:Name="BtnLoadLedger" Content="加载台账" Style="{StaticResource ToolbarButton}" Click="BtnLoadLedger_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="TxtModelStats" DockPanel.Dock="Right" VerticalAlignment="Center"
+                           Foreground="#3B6275" FontWeight="SemiBold" Text="未读取模型"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Row 1: Routing Options & Filter Bar -->
+        <Border Grid.Row="1" Background="#EDF5F8" BorderBrush="#D3E1E8" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="设备入桥搜索半径(m)：" VerticalAlignment="Center" Foreground="#264556"/>
+                    <TextBox x:Name="TxtAttachRadius" Width="48" Text="5.0" Padding="3,2" Margin="2,0,12,0" VerticalContentAlignment="Center"
+                             TextChanged="OptionsControl_TextChanged" LostFocus="OptionsControl_LostFocus"/>
+
+                    <CheckBox x:Name="ChkToleranceBridge" Content="允许端头容差桥接(mm)：" VerticalAlignment="Center" Foreground="#264556" IsChecked="False"
+                              Checked="OptionsControl_Changed" Unchecked="OptionsControl_Changed"/>
+                    <TextBox x:Name="TxtToleranceMm" Width="48" Text="50" Padding="3,2" Margin="2,0,14,0" VerticalContentAlignment="Center"
+                             TextChanged="OptionsControl_TextChanged" LostFocus="OptionsControl_LostFocus"/>
+
+                    <TextBlock Text="筛选：" VerticalAlignment="Center" Foreground="#264556"/>
+                    <ComboBox x:Name="CmbFilter" Width="118" SelectedIndex="0" Margin="4,0,8,0" SelectionChanged="FilterChanged">
+                        <ComboBoxItem Content="全部回路"/>
+                        <ComboBoxItem Content="已连通"/>
+                        <ComboBoxItem Content="未连通 / 待处理"/>
+                    </ComboBox>
+
+                    <TextBox x:Name="TxtSearch" Width="160" Padding="4,2" VerticalContentAlignment="Center"
+                             ToolTip="按电缆编号、规格型号、起终点搜索" TextChanged="FilterChanged"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnDrawSchematic" Content="生成全部示意线" Style="{StaticResource SmallActionButton}" Click="BtnDrawSchematic_Click"/>
+                    <Button x:Name="BtnClearVisuals" Content="清除高亮与示意线" Style="{StaticResource SmallActionButton}" Margin="0" Click="BtnClearVisuals_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Row 2: Main Tabbed Content -->
+        <TabControl Grid.Row="2" Background="#FFFFFF" BorderBrush="#C6D8E2">
+            <!-- Tab 1: Cable Route Details -->
+            <TabItem Header=" 电缆敷设明细 ">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Per-Row Interactive Action Bar -->
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,6" VerticalAlignment="Center">
+                        <Button x:Name="BtnHighlight" Content="高亮并定位路径" Style="{StaticResource SmallActionButton}" Click="BtnHighlight_Click"/>
+                        <Button x:Name="BtnDrawSelected" Content="仅画当前示意线" Style="{StaticResource SmallActionButton}" Click="BtnDrawSelected_Click"/>
+                        <Separator Width="10" Visibility="Hidden"/>
+                        <Button x:Name="BtnRepickStart" Content="重选起点" Style="{StaticResource SmallActionButton}" Click="BtnRepickStart_Click"/>
+                        <Button x:Name="BtnRepickEnd" Content="重选终点" Style="{StaticResource SmallActionButton}" Click="BtnRepickEnd_Click"/>
+                        <Button x:Name="BtnAddWaypoint" Content="+ 添加必经桥架" Style="{StaticResource SmallActionButton}" Click="BtnAddWaypoint_Click"/>
+                        <Button x:Name="BtnClearWaypoints" Content="清空必经点" Style="{StaticResource SmallActionButton}" Click="BtnClearWaypoints_Click"/>
+                        <Separator Width="10" Visibility="Hidden"/>
+                        <Button x:Name="BtnAddEmpty" Content="+ 空行" Style="{StaticResource SmallActionButton}" Click="BtnAddEmpty_Click"/>
+                        <Button x:Name="BtnDeleteRow" Content="删除选中" Style="{StaticResource SmallActionButton}" Foreground="#B03020" Click="BtnDeleteRow_Click"/>
+                    </WrapPanel>
+
+                    <DataGrid x:Name="GridRoutes" Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              SelectionMode="Extended"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E6EEF2"
+                              AlternatingRowBackground="#F9FCFD"
+                              RowHeight="26"
+                              CellEditEnding="GridRoutes_CellEditEnding"
+                              MouseDoubleClick="GridRoutes_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="电缆编号" Binding="{Binding CableCode, UpdateSourceTrigger=PropertyChanged}" Width="88"/>
+                            <DataGridTextColumn Header="规格型号" Binding="{Binding Spec, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
+                            <DataGridTextColumn Header="根数" Binding="{Binding Count, UpdateSourceTrigger=PropertyChanged}" Width="48"/>
+                            <DataGridTextColumn Header="起点" Binding="{Binding StartLabel, UpdateSourceTrigger=PropertyChanged}" Width="115"/>
+                            <DataGridTextColumn Header="终点" Binding="{Binding EndLabel, UpdateSourceTrigger=PropertyChanged}" Width="115"/>
+                            <DataGridTextColumn Header="状态" Binding="{Binding StatusDisplay}" IsReadOnly="True" Width="96"/>
+                            <DataGridTextColumn Header="单根长(m)" Binding="{Binding SingleLengthM, StringFormat=0.###}" IsReadOnly="True" Width="80"/>
+                            <DataGridTextColumn Header="合计(m)" Binding="{Binding TotalLengthM, StringFormat=0.###}" IsReadOnly="True" Width="80"/>
+                            <DataGridTextColumn Header="直段(m)" Binding="{Binding StraightLengthM, StringFormat=0.###}" IsReadOnly="True" Width="70"/>
+                            <DataGridTextColumn Header="配件(m)" Binding="{Binding FittingLengthM, StringFormat=0.###}" IsReadOnly="True" Width="70"/>
+                            <DataGridTextColumn Header="竖向爬升(m)" Binding="{Binding VerticalRiseM, StringFormat=0.###}" IsReadOnly="True" Width="82"/>
+                            <DataGridTextColumn Header="必经桥架" Binding="{Binding WaypointsDisplay}" IsReadOnly="True" Width="90"/>
+                            <DataGridTextColumn Header="诊断说明" Binding="{Binding StatusMessage}" IsReadOnly="True" Width="210"/>
+                            <DataGridTextColumn Header="备注" Binding="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: Summary by Cable Specification -->
+            <TabItem Header=" 规格工程量汇总 ">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DataGrid x:Name="GridSummary" Grid.Row="0"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E6EEF2"
+                              AlternatingRowBackground="#F9FCFD"
+                              RowHeight="26">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="规格型号" Binding="{Binding Spec}" Width="260"/>
+                            <DataGridTextColumn Header="已连通回路数" Binding="{Binding RouteCount}" Width="120"/>
+                            <DataGridTextColumn Header="电缆总根数" Binding="{Binding CablePieceCount}" Width="120"/>
+                            <DataGridTextColumn Header="沿桥架合计长度 (m)" Binding="{Binding TotalLengthM, StringFormat=0.###}" Width="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Row="1" Background="#EDF5F8" Padding="10,7" Margin="0,6,0,0" CornerRadius="3">
+                        <TextBlock x:Name="TxtSummaryTotals" FontWeight="SemiBold" Foreground="#1E3A4C"
+                                   Text="汇总总计：0 种规格，0 条已连通回路，合计 0.000 m"/>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Row 3: Status Footer -->
+        <Border Grid.Row="3" Background="#FFFFFF" BorderBrush="#D3E1E8" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,8,0,0">
+            <DockPanel>
+                <TextBlock x:Name="TxtStatusBar" DockPanel.Dock="Left" Foreground="#264556"
+                           Text="就绪：可导入 Excel/CSV 清册批量算量，或点击“图面点选新增”直接选起终点；双击任意行可高亮定位路径。"/>
+                <TextBlock DockPanel.Dock="Right" Foreground="#607E8E"
+                           Text="计长规则：沿连通桥架中心线全长（直段 + 竖向爬升 + 配件中心线）"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
