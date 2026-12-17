@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{D48E9F14-7A2C-4B61-9A3E-84C1B20E55F1}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>CableRoute</RootNamespace>
+    <AssemblyName>CableRoute</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <RevitApiDir Condition=" '$(RevitApiDir)' == '' ">$(ProgramW6432)\Autodesk\Revit 2020\</RevitApiDir>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitApiDir)RevitAPI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitApiDir)RevitAPIUI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App.cs" />
+    <Compile Include="Commands.cs" />
+    <Compile Include="Core\Point3D.cs" />
+    <Compile Include="Core\Models.cs" />
+    <Compile Include="Core\FittingLengthCalculator.cs" />
+    <Compile Include="Core\TrayGraph.cs" />
+    <Compile Include="Core\PathRouter.cs" />
+    <Compile Include="Core\CableRouteSession.cs" />
+    <Compile Include="Core\CableRouteDocumentIdentity.cs" />
+    <Compile Include="Core\RevitWorkQueueGuard.cs" />
+    <Compile Include="Core\TabularIo.cs" />
+    <Compile Include="Core\LedgerStore.cs" />
+    <Compile Include="Revit\SelectionFilters.cs" />
+    <Compile Include="Revit\TrayGraphExtractor.cs" />
+    <Compile Include="Revit\RouteVisualizer.cs" />
+    <Compile Include="Revit\RouteHighlightState.cs" />
+    <Compile Include="Revit\ExternalEvents.cs" />
+    <Compile Include="UI\RibbonIcons.cs" />
+    <Compile Include="UI\CableRouteWindow.xaml.cs">
+      <DependentUpon>CableRouteWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="UI\CableRouteWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
+
